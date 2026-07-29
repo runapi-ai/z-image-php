@@ -33,7 +33,7 @@
   "homepage": "https://runapi.ai/models/z-image",
   "support": {
     "source": "https://github.com/runapi-ai/z-image-php",
-    "docs": "https://runapi.ai/docs#sdk-z-image",
+    "docs": "https://runapi.ai/docs/resources/sdks",
     "issues": "https://github.com/runapi-ai/z-image-php/issues"
   },
   "keywords": [

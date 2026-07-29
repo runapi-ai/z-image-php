@@ -48,8 +48,8 @@ All SDK exceptions inherit from `RunApi\Core\Errors\RunApiException`, including 
 ## Links
 
 - Model page: https://runapi.ai/models/z-image
-- SDK docs: https://runapi.ai/docs#sdk-z-image
-- Product docs: https://runapi.ai/docs#z-image
+- SDK docs: https://runapi.ai/docs/resources/sdks
+- Product docs: https://runapi.ai/docs/api/z-image/text-to-image
 - Pricing and rate limits: https://runapi.ai/models/z-image
 - Full catalog: https://runapi.ai/models
 - GitHub repository: https://github.com/runapi-ai/z-image-php

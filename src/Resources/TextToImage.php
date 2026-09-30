@@ -10,7 +10,6 @@ use RunApi\Core\RequestOptions;
 use RunApi\Core\Resources\TypedConfiguredResource;
 use RunApi\ZImage\Models\CompletedImageTaskResponse;
 use RunApi\ZImage\Models\ImageTaskResponse;
-use RunApi\ZImage\Types;
 
 /**
  * Creates images from text prompts.
@@ -71,10 +70,8 @@ readonly class TextToImage extends TypedConfiguredResource
         return new self(
             $http,
             '/api/v1/z_image/text_to_image',
-            'z-image/text-to-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,
-            Types::TEXT_TO_IMAGE_MODELS,
             'text-to-image',
             ImageTaskResponse::class,
             CompletedImageTaskResponse::class,

@@ -27,15 +27,13 @@ final class ZImageClientTest extends TestCase
     {
         $transport = new QueueHttpClient([
             new Response(200, [], '{"id":"task_1"}'),
-            new Response(200, [], '{"id":"task_1","status":"completed","images":[{"url":"https://file.runapi.ai/image.png"}],"extra_field":"kept"}'),
-        ]);
+            new Response(200, [], '{"id":"task_1","status":"completed","images":[{"url":"https://file.runapi.ai/image.png"}],"extra_field":"kept","usage":{"cost":0.05}}')]);
         $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $result = $client->textToImage->run([
             'model' => 'z-image',
             'prompt' => 'A serene Japanese garden at sunrise',
-            'aspect_ratio' => '16:9',
-        ]);
+            'aspect_ratio' => '16:9']);
 
         self::assertSame('https://file.runapi.ai/image.png', $result->images[0]->url);
         self::assertInstanceOf(CompletedImageTaskResponse::class, $result);
@@ -44,11 +42,10 @@ final class ZImageClientTest extends TestCase
         self::assertSame('/api/v1/z_image/text_to_image/task_1', $transport->requests[1]->getUri()->getPath());
     }
 
-    public function testTextToImageCreateCompactsRequestBody(): void
+    public function testTextToImageCreateCompactsOptionalValues(): void
     {
         $transport = new QueueHttpClient([
-            new Response(200, [], '{"id":"task_1"}'),
-        ]);
+            new Response(200, [], '{"id":"task_1"}')]);
         $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $this->createWithGenericParams($client->textToImage, [
@@ -56,8 +53,7 @@ final class ZImageClientTest extends TestCase
             'prompt' => 'A serene Japanese garden at sunrise',
             'aspect_ratio' => '16:9',
             'callback_url' => '',
-            'enable_safety_checker' => null,
-        ]);
+            'enable_safety_checker' => null]);
 
         self::assertSame('/api/v1/z_image/text_to_image', $transport->requests[0]->getUri()->getPath());
         self::assertJsonStringEqualsJsonString(
@@ -66,30 +62,36 @@ final class ZImageClientTest extends TestCase
         );
     }
 
-    public function testRejectsUnknownModel(): void
+    public function testSendsUnlistedModelToService(): void
     {
-        $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"task_1"}')]);
+        $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
-        $this->expectException(ValidationException::class);
-        $client->textToImage->create([
-            'model' => 'not-a-real-model',
+        $this->createWithGenericParams($client->textToImage, [
+            'model' => 'z-image-future',
             'prompt' => 'A serene Japanese garden at sunrise',
-            'aspect_ratio' => '16:9',
-        ]);
+            'aspect_ratio' => '7:3']);
+
+        self::assertJsonStringEqualsJsonString(
+            '{"model":"z-image-future","prompt":"A serene Japanese garden at sunrise","aspect_ratio":"7:3"}',
+            (string) $transport->requests[0]->getBody(),
+        );
     }
 
-    public function testRejectsPromptOutsideLengthRange(): void
+    public function testRaisesServiceValidationMessage(): void
     {
-        $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));
+        $transport = new QueueHttpClient([
+            new Response(400, ['Content-Type' => 'application/json'], '{"error":{"message":"aspect_ratio is not supported by z-image"}}')]);
+        $client = new ZImageClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('prompt must be at most 1000 characters');
+        $this->expectExceptionMessage('aspect_ratio is not supported by z-image');
 
-        $client->textToImage->create([
+        $this->createWithGenericParams($client->textToImage, [
             'model' => 'z-image',
-            'prompt' => str_repeat('a', 1001),
-            'aspect_ratio' => '16:9',
-        ]);
+            'prompt' => 'A serene Japanese garden at sunrise',
+            'aspect_ratio' => '7:3']);
     }
 
     /**

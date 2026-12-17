@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.2.1](https://github.com/runapi-ai/z-image-php/releases/tag/v0.2.1) - 2026-12-17
+
+### Removed
+- Remove the retired enable_safety_checker option from request parameter documentation.
+  Migration: Omit enable_safety_checker from requests; the API silently ignores it for existing callers.
+
+
 ## [v0.2.0](https://github.com/runapi-ai/z-image-php/releases/tag/v0.2.0) - 2026-09-30
 
 ### Changed

@@ -52,8 +52,7 @@ final class ZImageClientTest extends TestCase
             'model' => 'z-image',
             'prompt' => 'A serene Japanese garden at sunrise',
             'aspect_ratio' => '16:9',
-            'callback_url' => '',
-            'enable_safety_checker' => null]);
+            'callback_url' => '']);
 
         self::assertSame('/api/v1/z_image/text_to_image', $transport->requests[0]->getUri()->getPath());
         self::assertJsonStringEqualsJsonString(

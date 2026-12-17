@@ -23,7 +23,6 @@ readonly class TextToImage extends TypedConfiguredResource
      *   model: string,
      *   prompt: string,
      *   aspect_ratio: string,
-     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */
@@ -50,7 +49,6 @@ readonly class TextToImage extends TypedConfiguredResource
      *   model: string,
      *   prompt: string,
      *   aspect_ratio: string,
-     *   enable_safety_checker?: bool,
      *   callback_url?: string
      * } $params
      */
